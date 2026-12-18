@@ -21,26 +21,23 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
       - name: Accept licenses
-        run: yes | sdkmanager --licenses >/dev/null || true
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
 
       - name: Generate Gradle Wrapper
         run: |
-          # Cài gradle tạm để tạo wrapper
           sudo apt-get update -qq
           sudo apt-get install -y -qq gradle
-          
-          # Tạo wrapper
           gradle wrapper --gradle-version 8.2
-          
           chmod +x gradlew
-          ls -la
           ls -la gradle/wrapper/
 
       - name: Build Debug APK
-        run: |
-          ./gradlew :app:assembleDebug --stacktrace
+        run: ./gradlew :app:assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
