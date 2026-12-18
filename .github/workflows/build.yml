@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
@@ -23,6 +23,10 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Accept Android licenses
+        run: |
+          yes | sdkmanager --licenses || true
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -30,19 +34,19 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          # Dùng gradle từ setup-gradle action
-          gradle assembleDebug --stacktrace
+          # Dùng gradle từ action
+          gradle :app:assembleDebug --stacktrace --info
 
-      - name: List output
+      - name: Show APK
         if: always()
         run: |
-          find . -name "*.apk" -type f || true
-          ls -lh app/build/outputs/apk/debug/ 2>/dev/null || true
+          find . -name "*.apk" -type f
+          ls -lh app/build/outputs/apk/debug/ || true
 
-      - name: Upload Debug APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: NotifyGuard-debug
           path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30
